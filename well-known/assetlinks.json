@@ -1,8 +1,8 @@
 [{
-  "relation": ["delegate_permission/common.handle_all_urls"],
-  "target": {
-    "namespace": "android_app",
-    "package_name": "jp.karioki.numberplace",
-    "sha256_cert_fingerprints": ["78:2D:F0:F8:42:4A:51:49:26:3E:36:04:12:AD:13:66:E5:2E:B1:F6:6B:5A:D1:13:3E:B8:6F:D0:25:6A:93:02"]
-  }
-}]
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "jp.karioki.numberplace",
+        "sha256_cert_fingerprints": ["A0:54:93:58:F5:07:17:61:07:37:65:4F:E4:01:EA:88:1C:6D:2B:2D:C0:65:70:5F:A7:B0:28:93:17:47:F3:28"]
+      }
+    }]
