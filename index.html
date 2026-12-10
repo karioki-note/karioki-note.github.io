@@ -781,7 +781,8 @@ function setSheet(tab){
   ${tg('dup',T('重複を赤で表示','Show duplicates in red'),T('同じ行・列・ブロックにかぶった数字を知らせます','Flags numbers repeated in a row, column or box'))}
   ${tg('remain',T('残りの個数を表示','Show remaining counts'),T('数字ボタンの下に、あと何個置けるかを出します','Shows how many of each number are left under the number buttons'))}
   <div class="row"><b>${T('数字ボタンの並び','Number pad layout')}</b>${segS('pad',[['row',T('1行','1 row')],['two',T('2行','2 rows')],['grid','3×3']])}</div>
-  ${tg('timer',T('タイマーを表示','Show timer'),T('オフでも裏で時間は記録します','Time is still recorded when hidden'))}`;
+  ${tg('timer',T('タイマーを表示','Show timer'),T('オフでも裏で時間は記録します','Time is still recorded when hidden'))}
+  <p style="margin:26px 0 8px;padding-top:14px;border-top:1px dashed var(--line);font-size:14px"><a id="privLink" href="privacy.html" style="color:var(--acc)">${T('プライバシーポリシー','Privacy policy')}</a></p>`;
   else if(setTab==='look'){
     const sw=k=>{const c=THEMES[k].c;return c?`<span><i style="background:${c.bg}"></i><i style="background:${c.tint}"></i><i style="background:${c.selc}"></i><i style="background:${c.user}"></i></span>`:`<span><i style="background:#fff"></i><i style="background:#e2e8f8"></i><i style="background:#0f1219"></i><i style="background:#253050"></i></span>`};
     body=`<div class="row"><b>${T('テーマ','Theme')}</b><div class="themes">${Object.keys(THEMES).map(k=>THEMES[k].lock&&!allCrowns()?`<button class="th lockd" data-thlock="1">${sw(k)}<span>${LOCK.replace('class="lk"','class="lk" style="width:13px;height:13px;vertical-align:-2px"')} ${T(THEMES[k].n,THEMES[k].ne)}</span></button>`:`<button class="th${S.theme===k?' on':''}${THEMES[k].lock?' gold':''}" data-theme="${k}">${sw(k)}${T(THEMES[k].n,THEMES[k].ne)}</button>`).join('')}</div></div>
@@ -954,7 +955,8 @@ document.addEventListener('keydown',e=>{
   if(mv){e.preventDefault();if(sel<0)sel=0;else{const r=ROW[sel],c=COL[sel];if(mv===-9&&r>0||mv===9&&r<8||mv===-1&&c>0||mv===1&&c<8)sel+=mv}render();return}
   const m={a:'ans',m:'memo',k:'hyp'}[k.toLowerCase()];if(m){mode=m;render()}
 });
-document.addEventListener('visibilitychange',()=>{if(document.hidden)BGM.pause();else BGM.resume()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){BGM.pause();try{if(G&&!G.done)save()}catch(e){}}else BGM.resume()});
+window.addEventListener('pagehide',()=>{try{if(G&&!G.done)save()}catch(e){}});
 document.addEventListener('pointerdown',function first(){document.removeEventListener('pointerdown',first);okTrack();if(S.bgm)BGM.start(S.track,S.vol)});
 setInterval(()=>{
   if(view==='game'&&G&&!G.done&&!(G.over&&!G.ign)&&!paused&&!modal&&!document.hidden){G.t++;$('#sT').textContent=fmt(G.t);if(G.t%5===0)save()}
