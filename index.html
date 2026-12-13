@@ -355,7 +355,7 @@ function singles(g0){
   }
   return g.every(v=>v);
 }
-const GEN={intro:{t:46,s:1},easy:{t:37,s:1},medium:{t:30,s:1},hard:{t:28,s:0,r:20},expert:{t:25,s:0,r:12},oni:{t:23,s:0,r:24}};
+const GEN={}; /* 問題は必ず解き方で判定済みのデータから出す（その場でヒント数を目安に作ることはしない） */
 function generate(lv){
   const cf=GEN[lv];let fb=null;
   for(let a=0;a<60;a++){
@@ -599,7 +599,7 @@ function rangeOf(k){const a=DATA&&DATA[k];if(!a||!a.length)return'';let mn=81,mx
 
 function renderLevels(){
   $('#lvMsg').hidden=!!DATA;
-  if(DATAERR)$('#lvMsg').textContent=T('問題データを読み込めませんでした。入門〜鬼はその場で問題を作って遊べます。','Could not load the puzzle data. Beginner to Demon puzzles can still be generated on the spot.');
+  if(DATAERR)$('#lvMsg').textContent=T('問題データを読み込めませんでした。通信のある所で開き直してください。','Could not load the puzzle data. Please reopen with an internet connection.');
   $('#lvMsg').hidden=!!DATA&&!DATAERR;
   $('#lvList').innerHTML=LVS.map(l=>{
     if(trialLocked(l.k))return`<button class="lvc locked" data-lv="${l.k}" style="--lc:${l.c}"><span class="bd">${LOCK}</span><span><b>${l.n}</b><small>${T('アプリ版で遊べます（Google Play）','Available in the app (Google Play)')}</small></span><span class="pg"></span></button>`;
