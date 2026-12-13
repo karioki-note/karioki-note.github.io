@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ナンバープレース 仮置きノート</title>
-<meta name="claude:search" content="広告なしで遊べるナンバープレース。入門から神、さらにその先の虚無まで、解き方の難しさで分けた9段階・全8,500問以上をランダムに出題し、どの問題も答えが1つに決まる。クリアで王冠、上位の難易度は条件で解放。図解つきの解き方ガイド8章付き。候補メモと、色と記号で分けた4段階の仮置き（もしもこの数字なら）を採用・破棄できる。背景色やハイライト色、数字の色、盤面の背景画像、3種類のフォント、自動演奏のBGMを設定で変えられる。">
+<meta name="claude:search" content="広告なしで遊べるナンバープレース。入門から神、さらにその先の虚無まで、解き方の難しさで分けた9段階・全10,000問以上をランダムに出題し、どの問題も答えが1つに決まる。クリアで王冠、上位の難易度は条件で解放。図解つきの解き方ガイド8章付き。候補メモと、色と記号で分けた4段階の仮置き（もしもこの数字なら）を採用・破棄できる。背景色やハイライト色、数字の色、盤面の背景画像、3種類のフォント、自動演奏のBGMを設定で変えられる。">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#17203a">
 <link rel="icon" href="favicon-48.png" sizes="48x48">
@@ -775,7 +775,7 @@ function guard(fn){if(G&&!G.done&&(G.t>15||G.v.some(x=>x)||G.n.some(x=>x))){pend
 function startLevel(lv,no){guard(()=>{if(DATA&&DATA[lv])startNo(lv,no==null?nextNo(lv):no);else startGen(lv)})}
 
 /* ---------- シート ---------- */
-function appSheet(){openSheet(`<h2>${T('アプリ版で全部遊べます','Play everything in the app')}</h2><p>${T('ウェブ版は入門・初級・中級を無料で体験できます。上級・達人・鬼・極・神（全8,500問以上）は、Google Playのアプリ版で遊べます。','The web version lets you try Beginner, Easy and Medium for free. Hard, Expert, Demon, Extreme and Divine (8,500+ puzzles in all) are in the Google Play app.')}</p><a class="wide" style="display:grid;place-items:center;text-decoration:none" href="${PLAYURL}">${T('Google Playで見る','View on Google Play')}</a><button class="wide ghost" data-x="close">${T('閉じる','Close')}</button>`)}
+function appSheet(){openSheet(`<h2>${T('アプリ版で全部遊べます','Play everything in the app')}</h2><p>${T('ウェブ版は入門・初級・中級を無料で体験できます。上級・達人・鬼・極・神（全10,000問以上）は、Google Playのアプリ版で遊べます。','The web version lets you try Beginner, Easy and Medium for free. Hard, Expert, Demon, Extreme and Divine (10,000+ puzzles in all) are in the Google Play app.')}</p><a class="wide" style="display:grid;place-items:center;text-decoration:none" href="${PLAYURL}">${T('Google Playで見る','View on Google Play')}</a><button class="wide ghost" data-x="close">${T('閉じる','Close')}</button>`)}
 let resetArm=false;
 function openSheet(h){$('#sheet').innerHTML=h;$('#ov').hidden=false;modal=true}
 function closeSheet(){$('#ov').hidden=true;modal=false;resetArm=false}
