@@ -394,12 +394,14 @@ const SH=['','●','▲','■','◆'];
 const K='sudoku-kari-v1-';
 const store={get(k,d){try{const v=localStorage.getItem(K+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(K+k,JSON.stringify(v));return true}catch(e){return false}}};
 const DEVTOOLS=false; /* テスト用の隠しメニュー。配布版ではfalse */
+let OWNER=false;try{OWNER=localStorage.getItem('sudoku-kari-v1-owner')==='1'}catch(e){}
+const devOK=()=>DEVTOOLS||OWNER;
 const WEBTRIAL=true; /* 配布用のウェブ版ではtrue（Playのアプリから開いたときだけ全レベル解放） */
 const PLAYURL='https://play.google.com/store/apps/details?id=jp.karioki.numberplace';
 let IS_APP=false;try{if(document.referrer.startsWith('android-app://'))localStorage.setItem(K+'app','1');IS_APP=localStorage.getItem(K+'app')==='1'}catch(e){}
 const trialLocked=k=>WEBTRIAL&&!IS_APP&&!['intro','easy','medium'].includes(k);
 /* 作者本人用：秘密のリンクで開いたブラウザだけ全レベル解放（鍵そのものはここに書かない） */
-(async()=>{try{const m=location.hash.match(/^#k=([\w-]+)$/);if(!m||!crypto.subtle)return;const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(m[1]));const x=[...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,'0')).join('');history.replaceState(null,'',location.pathname);if(x!=='f5479572997dba8c0e6e986a33cb78848271bd3decaebc25cd9898e14cd25d54')return;localStorage.setItem(K+'app','1');IS_APP=true;if(typeof renderLevels==='function'&&typeof view!=='undefined'&&view==='levels')renderLevels()}catch(e){}})();
+(async()=>{try{const m=location.hash.match(/^#k=([\w-]+)$/);if(!m||!crypto.subtle)return;const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(m[1]));const x=[...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,'0')).join('');history.replaceState(null,'',location.pathname);if(x!=='f5479572997dba8c0e6e986a33cb78848271bd3decaebc25cd9898e14cd25d54')return;localStorage.setItem(K+'app','1');localStorage.setItem(K+'owner','1');IS_APP=true;OWNER=true;if(typeof renderLevels==='function'&&typeof view!=='undefined'&&view==='levels')renderLevels()}catch(e){}})();
 const DEF={lang:(navigator.language||'ja').toLowerCase().startsWith('ja')?'ja':'en',maxM:3,maxH:3,timer:true,check:true,auto:true,same:true,dup:true,remain:true,theme:'auto',col:{},font:'std',bop:.5,bgm:false,track:0,vol:.6,pad:'row'};
 const S=Object.assign({},DEF,store.get('set',{}));if(!S.col)S.col={};
 const stats=store.get('stats',{});
@@ -808,7 +810,7 @@ function titleOf(){const g=MAIN.filter(l=>crowns(l.k)>0).length;return TITLES[g]
 let devTap=0,devT=0;
 function devSheet(){
   const has=!!store.get('statsbak',null);
-  openSheet(`<h2>テスト用メニュー</h2><p style="font-size:14px;color:var(--sub)">開発中の確認用です。配布版には入りません。</p>
+  openSheet(`<h2>テスト用メニュー</h2><p style="font-size:14px;color:var(--sub)">作者専用のメニューです（専用リンクで開いたときだけ使えます）。</p>
   <button class="wide" data-x="devall">全難易度を王冠つきクリア済みにする</button>
   <button class="wide ghost" data-x="devrestore"${has?'':' disabled'}>記録を元に戻す${has?'':'（バックアップなし）'}</button>
   <button class="wide ghost" data-x="close">閉じる</button>`);
@@ -902,7 +904,7 @@ document.addEventListener('click',e=>{
   else if(a==='cont'){if(G&&!G.done){undo=[];sel=-1;paused=false;show('game')}}
   else if(a==='bgm')toggleBgm(!S.bgm);
   else if(a==='rec')recSheet();
-  else if(a==='devtap'){if(!DEVTOOLS)return;const n=Date.now();devTap=n-devT<800?devTap+1:1;devT=n;if(devTap>=30){devTap=0;devSheet()}}
+  else if(a==='devtap'){if(!devOK())return;const n=Date.now();devTap=n-devT<800?devTap+1:1;devT=n;if(devTap>=30){devTap=0;devSheet()}}
   else if(a==='pause'){if(G&&!G.done){paused=!paused;render()}}
   else if(a==='resume'){paused=false;render()}
 });
@@ -930,8 +932,8 @@ sh.addEventListener('click',e=>{
   else if(x==='docommit'){closeSheet();commit(pendK)}
   else if(x==='dofn'){closeSheet();const f=pendFn;pendFn=null;G=null;if(f)f()}
   else if(x==='noimg'){bimg=null;try{localStorage.removeItem(K+'img')}catch(e){}applyLook();setSheet()}
-  else if(x==='devall'&&DEVTOOLS){if(!store.get('statsbak',null))store.set('statsbak',JSON.parse(JSON.stringify(stats)));for(const l of LVS){const q=st(l.k);q.wins=Math.max(q.wins||0,1);q.wn=Math.max(q.wn||0,300);q.wp=Math.max(q.wp||0,300);q.cr=Math.max(q.cr||0,1);if(!q.best)q.best=600}store.set('stats',stats);closeSheet();renderHomeIf();toast('全難易度を王冠つきにしました')}
-  else if(x==='devrestore'&&DEVTOOLS){const bk=store.get('statsbak',null);if(bk){for(const k in stats)delete stats[k];Object.assign(stats,bk);store.set('stats',stats);try{localStorage.removeItem(K+'statsbak')}catch(e){}if(THEMES[S.theme]&&THEMES[S.theme].lock&&!allCrowns()){S.theme='auto';saveS();applyLook()}okTrack();saveS()}closeSheet();renderHomeIf();toast('記録を元に戻しました')}
+  else if(x==='devall'&&devOK()){if(!store.get('statsbak',null))store.set('statsbak',JSON.parse(JSON.stringify(stats)));for(const l of LVS){const q=st(l.k);q.wins=Math.max(q.wins||0,1);q.wn=Math.max(q.wn||0,300);q.wp=Math.max(q.wp||0,300);q.cr=Math.max(q.cr||0,1);if(!q.best)q.best=600}store.set('stats',stats);closeSheet();renderHomeIf();toast('全難易度を王冠つきにしました')}
+  else if(x==='devrestore'&&devOK()){const bk=store.get('statsbak',null);if(bk){for(const k in stats)delete stats[k];Object.assign(stats,bk);store.set('stats',stats);try{localStorage.removeItem(K+'statsbak')}catch(e){}if(THEMES[S.theme]&&THEMES[S.theme].lock&&!allCrowns()){S.theme='auto';saveS();applyLook()}okTrack();saveS()}closeSheet();renderHomeIf();toast('記録を元に戻しました')}
   else if(x==='resetlook'){resetArm=true;setSheet()}
   else if(x==='resetno'){resetArm=false;setSheet()}
   else if(x==='resetyes'){resetArm=false;S.theme='auto';S.col={};S.font='std';S.bop=.5;bimg=null;try{localStorage.removeItem(K+'img')}catch(e){}saveS();applyLook();setSheet();renderHomeIf()}
