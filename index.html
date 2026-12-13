@@ -389,7 +389,8 @@ const MAIN=LVS.filter(l=>!l.ex);
 LVS.forEach(l=>{Object.defineProperty(l,'n',{get(){return S.lang==='en'?l.ne:l.nj}});Object.defineProperty(l,'d',{get(){return S.lang==='en'?l.de:l.dj}})});
 const LVC=['#3aa17e','#2f8fd1','#3f5bd6','#7a4fd0','#b0429c','#d4343c','#a32626','#17203a','#8a6a12'];
 const LV={};LVS.forEach((l,i)=>{LV[l.k]=Object.assign(l,{i,c:LVC[i]})});
-LV.oni.need=[['expert',10],['hard',300]];LV.goku.need=[['oni',3],['expert',200]];LV.kami.need=[['goku',1],['oni',100]];LV.chou.need=[['kami',1]];
+/* 解放条件 [難易度, 回数, 種類]　p:ヒント・ミスなし　3:ヒントなし・ミス3回まで　v:ヒント・ミスなし＋間違いの判定オフ */
+LV.oni.need=[['expert',10,'p'],['hard',300,'3']];LV.goku.need=[['oni',3,'p'],['expert',200,'3']];LV.kami.need=[['goku',1,'p']];LV.chou.need=[['kami',1,'v']];
 const SH=['','●','▲','■','◆'];
 const K='sudoku-kari-v1-';
 const store={get(k,d){try{const v=localStorage.getItem(K+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(K+k,JSON.stringify(v));return true}catch(e){return false}}};
@@ -568,11 +569,12 @@ const LOCK='<svg class="lk" viewBox="0 0 24 24" fill="none" stroke="currentColor
 const wins=k=>(stats[k]&&stats[k].wins)||0;
 const crowns=k=>(stats[k]&&stats[k].cr)||0;
 function allCrowns(){return typeof MAIN!=='undefined'&&MAIN.every(l=>crowns(l.k)>0)}
-/* 解放に数えるクリア：鬼はヒントなし、極・神はヒントもミスもなし */
-const strictNeed=k=>k==='goku'||k==='kami'||k==='chou';
-const qwins=(k,l)=>(stats[l]&&stats[l][strictNeed(k)?'wp':'wn'])||0;
-const unlocked=k=>!LV[k].need||LV[k].need.some(([l,n])=>qwins(k,l)>=n);
-const needText=k=>{const sx=strictNeed(k);return LV[k].need.map(([l,n])=>{const w=qwins(k,l);return T(`${LV[l].n}を${sx?'ヒント・ミスなしで':'ヒントなしで'}${n}回クリア${w?`（あと${n-w}回）`:''}`,`clear ${LV[l].n} ${n===1?'once':n+' times'} ${sx?'with no hints or mistakes':'with no hints'}${w?` (${n-w} to go)`:''}`)}).join(T(' または ',' or '))};
+/* 解放に数えるクリア */
+const NEEDF={p:'wp','3':'w3',v:'wv'};
+const qcount=(l,kind)=>{const x=stats[l]||{};const v=x[NEEDF[kind]]||0;return kind==='3'?Math.max(v,x.wp||0):kind==='v'?v:v};
+const unlocked=k=>!LV[k].need||LV[k].need.some(([l,n,kind])=>qcount(l,kind)>=n);
+const NEEDT={p:['ヒントを使わずミスなしで','with no hints and no mistakes'],'3':['ヒントを使わずミス3回以内で','with no hints and up to 3 mistakes'],v:['ヒントもミスも間違いの判定もなしで','with no hints, no mistakes and mistake checking off']};
+const needText=k=>LV[k].need.map(([l,n,kind])=>{const w=qcount(l,kind);const t=NEEDT[kind];return T(`${LV[l].n}を${t[0]}${n}回クリア${w?`（あと${n-w}回）`:''}`,`clear ${LV[l].n} ${n===1?'once':n+' times'} ${t[1]}${w?` (${n-w} to go)`:''}`)}).join(T(' または ',' or '));
 function totalCount(){return DATA?LVS.reduce((a,l)=>a+(DATA[l.k]||[]).length,0):0}
 function heroSVG(){
   const p='050000634032000005000006020010547000300102007000693050060900000400000390529000070',W=270,c=30;let h=`<svg viewBox="0 0 ${W} ${W}" aria-hidden="true"><rect x="1" y="1" width="${W-2}" height="${W-2}" rx="16" fill="var(--board)" stroke="var(--thick)" stroke-width="2.5"/>`;
@@ -602,7 +604,7 @@ function renderLevels(){
   $('#lvList').innerHTML=LVS.map(l=>{
     if(trialLocked(l.k))return`<button class="lvc locked" data-lv="${l.k}" style="--lc:${l.c}"><span class="bd">${LOCK}</span><span><b>${l.n}</b><small>${T('アプリ版で遊べます（Google Play）','Available in the app (Google Play)')}</small></span><span class="pg"></span></button>`;
     if(!unlocked(l.k))return`<button class="lvc locked" data-lv="${l.k}"><span class="bd">${LOCK}</span><span><b>${l.n}</b><small>${T('解放条件：','To unlock: ')}${needText(l.k)}</small></span><span class="pg"></span></button>`;
-    const w=wins(l.k),rg=rangeOf(l.k);
+    const w=wins(l.k),rg='';
     return`<button class="lvc" data-lv="${l.k}" style="--lc:${l.c}"><span class="bd">${S.lang==='en'?l.i+1:l.n[0]}${crowns(l.k)?`<i class="cr">${CROWN}</i>`:''}</span><span><b>${l.n}${rg?` <small style="display:inline;font-weight:400">・${rg}</small>`:''}</b><small>${l.d}</small></span><span class="pg">${w?T(`${w}回<small>クリア</small>`,`${w}<small>clears</small>`):`<small>${T('未クリア','Not cleared')}</small>`}</span></button>`}).join('');
 }
 
@@ -677,7 +679,7 @@ function input(d){
   if(mode==='ans'){
     if(locked||G.v[sel]===d)return;
     snap();G.v[sel]=d;G.hv[sel]=0;G.hl[sel]=0;G.n[sel]=0;
-    const ok=d===G.s[sel];if(!ok)flag('bad');
+    const ok=d===G.s[sel];if(!ok){flag('bad');G.wr=(G.wr||0)+1}if(CHK())flag('chk');
     if(CHK()&&!ok){G.mis++;if(navigator.vibrate)try{navigator.vibrate(60)}catch(e){}}
     if(S.auto&&(!CHK()||ok))clearPeers(sel,d);
     render();checkOver();checkWin();
@@ -721,7 +723,7 @@ function commit(k){
   snap();let bad=0,n=0;
   for(let i=0;i<81;i++){
     const l=G.hl[i];if(!l)continue;
-    if(l<=k){const d=G.hv[i];G.hv[i]=0;G.hl[i]=0;if(real(i))continue;G.v[i]=d;G.n[i]=0;n++;const ok=d===G.s[i];if(!ok)flag('bad');if(CHK()&&!ok){G.mis++;bad++}if(S.auto&&(!CHK()||ok))clearPeers(i,d)}
+    if(l<=k){const d=G.hv[i];G.hv[i]=0;G.hl[i]=0;if(real(i))continue;G.v[i]=d;G.n[i]=0;n++;const ok=d===G.s[i];if(!ok){flag('bad');G.wr=(G.wr||0)+1}if(CHK())flag('chk');if(CHK()&&!ok){G.mis++;bad++}if(S.auto&&(!CHK()||ok))clearPeers(i,d)}
     else G.hl[i]=l-k;
   }
   G.cur=maxLayer();render();
@@ -739,7 +741,7 @@ function checkWin(){
   const before=LVS.filter(l=>unlocked(l.k)).map(l=>l.k),wasMaster=allCrowns();
   const s=st(G.lv),u=G.u||{};s.wins++;let nb=false;
   const noHint=!G.hint,noMis=!G.mis&&!u.bad,perfect=noHint&&noMis&&!u.auto&&!u.undo&&!u.hyp2;
-  if(noHint)s.wn=(s.wn||0)+1;if(noHint&&noMis)s.wp=(s.wp||0)+1;if(perfect)s.cr=(s.cr||0)+1;
+  if(noHint)s.wn=(s.wn||0)+1;if(noHint&&noMis)s.wp=(s.wp||0)+1;if(noHint&&Math.max(G.mis||0,G.wr||0)<=3)s.w3=(s.w3||0)+1;if(noHint&&noMis&&!u.chk)s.wv=(s.wv||0)+1;if(perfect)s.cr=(s.cr||0)+1;
   const res={noHint,noMis,perfect,u};res.master=!wasMaster&&allCrowns();res.kamiFirst=G.lv==='kami'&&s.wins===1;
   if(!s.done)s.done=[];if(G.no>=0&&!s.done.includes(G.no))s.done.push(G.no);
   if(!G.hint&&(!s.best||G.t<s.best)){s.best=G.t;nb=true}
@@ -859,7 +861,7 @@ function helpSheet(){
   <h3>Notes (candidates)</h3><p>Write small numbers for what might go in a cell. Tap again to remove. “Auto notes” fills in every candidate at once.</p>
   <h3>What-if</h3><p>A mode for “suppose this cell were 7” placements, in color. Your first what-if is <i class="sw" style="color:var(--l1)">● red</i>. To stack another, tap “+ Next” for <i class="sw" style="color:var(--l2)">▲ orange</i>, <i class="sw" style="color:var(--l3)">■ green</i> and <i class="sw" style="color:var(--l4)">◆ purple</i> (up to 4 levels).</p>
   <p>Contradictions (a repeated number, or a cell with no possible number) are shown in red. If a what-if is wrong, “Discard” clears it and everything after it; if it is right, “Adopt” turns it into answers. What-ifs never count as mistakes.</p>
-  <h3>Levels and unlocking</h3><p>Beginner to Hard are always open. Demon unlocks after 10 Expert or 300 Hard clears with no hints. Extreme unlocks after 3 Demon or 200 Expert clears, Divine after 1 Extreme or 100 Demon clears, and Void after 1 Divine clear — all with no hints and no mistakes. In Void there are no hints and no mistake checking (you only learn whether you are right once the grid is full). A level earns a crown when you clear it without mistakes, hints, auto notes, undo or what-if 2 and above. Clear a Divine puzzle once to unlock 3 bonus fonts, and collect all 8 crowns from Beginner to Divine for a special reward. Puzzles are picked at random and each has exactly one solution. The “How-to guide” on the home screen explains the solving techniques.</p>
+  <h3>Levels and unlocking</h3><p>Beginner to Hard are always open. Demon unlocks after 10 Expert clears with no hints and no mistakes, or 300 Hard clears with no hints and up to 3 mistakes. Extreme unlocks after 3 Demon clears with no hints and no mistakes, or 200 Expert clears with no hints and up to 3 mistakes. Divine unlocks after 1 Extreme clear with no hints and no mistakes, and Void after 1 Divine clear with no hints, no mistakes and mistake checking turned off. In Void there are no hints and no mistake checking (you only learn whether you are right once the grid is full). A level earns a crown when you clear it without mistakes, hints, auto notes, undo or what-if 2 and above. Clear a Divine puzzle once to unlock 3 bonus fonts, and collect all 8 crowns from Beginner to Divine for a special reward. Puzzles are picked at random and each has exactly one solution. The “How-to guide” on the home screen explains the solving techniques.</p>
   <h3>About</h3><p>Number Place: What-If Notes　<a href="privacy.html" style="color:var(--acc)">Privacy policy</a></p>
   <h3>Keyboard</h3><p>1–9 to enter, arrows to move, Backspace to erase, A/M/K to switch modes, Ctrl+Z to undo.</p>
   <button class="wide" data-x="close">Close</button></div>`:`<div class="help"><h2>使い方</h2>
@@ -867,7 +869,7 @@ function helpSheet(){
   <h3>メモ（候補）</h3><p>そのマスに入りそうな数字を小さく書き込みます。もう一度押すと消えます。「自動メモ」で全マスの候補を一気に書けます。</p>
   <h3>仮置き（もしも）</h3><p>「このマスが仮に7だったら」を色付きで置くモードです。最初の仮定は<i class="sw" style="color:var(--l1)">●赤</i>。さらに仮定を重ねるときは「＋次の仮定」で<i class="sw" style="color:var(--l2)">▲橙</i>・<i class="sw" style="color:var(--l3)">■緑</i>・<i class="sw" style="color:var(--l4)">◆紫</i>と最大4段階まで置けます。</p>
   <p>矛盾（数字のかぶり、入る数字がなくなったマス）が出たら赤で知らせます。間違いなら「破棄」でその段階から先をまとめて消去、正しければ「採用」でまとめて答えに変わります。仮置きはミスに数えません。</p>
-  <h3>難易度と解放</h3><p>入門〜上級はいつでも遊べます。鬼は「達人を10回」か「上級を300回」、ヒントを使わずにクリアすると解放されます。極は「鬼を3回」か「達人を200回」、神は「極を1回」か「鬼を100回」、虚無は「神を1回」、ヒントもミスもなしでクリアすると解放されます。虚無ではヒントが使えず、間違いの判定もありません（全部埋めたときに正解かどうかだけ分かります）。王冠は、ミス・ヒント・自動メモ・元に戻す・仮定2以降をどれも使わずにクリアした難易度に付きます。「神」を1回クリアすると特典フォント3種類が、入門〜神の8つの王冠をそろえると特別なごほうびが手に入ります。問題は難易度ごとにランダムで出題され、どれも答えは1つだけです。解き方はホームの「解き方ガイド」で詳しく紹介しています。</p>
+  <h3>難易度と解放</h3><p>入門〜上級はいつでも遊べます。鬼は「達人をヒントなし・ミスなしで10回」か「上級をヒントなし・ミス3回までで300回」、極は「鬼をヒントなし・ミスなしで3回」か「達人をヒントなし・ミス3回までで200回」、神は「極をヒントなし・ミスなしで1回」、虚無は「神をヒントなし・ミスなし・間違いの判定オフで1回」クリアすると解放されます。虚無ではヒントが使えず、間違いの判定もありません（全部埋めたときに正解かどうかだけ分かります）。王冠は、ミス・ヒント・自動メモ・元に戻す・仮定2以降をどれも使わずにクリアした難易度に付きます。「神」を1回クリアすると特典フォント3種類が、入門〜神の8つの王冠をそろえると特別なごほうびが手に入ります。問題は難易度ごとにランダムで出題され、どれも答えは1つだけです。解き方はホームの「解き方ガイド」で詳しく紹介しています。</p>
   <h3>このアプリについて</h3><p>ナンバープレース 仮置きノート　<a href="privacy.html" style="color:var(--acc)">プライバシーポリシー</a></p>
   <h3>キーボード</h3><p>1〜9で入力、矢印で移動、Backspaceで消去、A/M/Kでモード切替、Ctrl+Zで元に戻す。</p>
   <button class="wide" data-x="close">閉じる</button></div>`);
@@ -937,7 +939,7 @@ sh.addEventListener('click',e=>{
   else if(x==='docommit'){closeSheet();commit(pendK)}
   else if(x==='dofn'){closeSheet();const f=pendFn;pendFn=null;G=null;if(f)f()}
   else if(x==='noimg'){bimg=null;try{localStorage.removeItem(K+'img')}catch(e){}applyLook();setSheet()}
-  else if(x==='devall'&&devOK()){if(!store.get('statsbak',null))store.set('statsbak',JSON.parse(JSON.stringify(stats)));for(const l of LVS){const q=st(l.k);q.wins=Math.max(q.wins||0,1);q.wn=Math.max(q.wn||0,300);q.wp=Math.max(q.wp||0,300);q.cr=Math.max(q.cr||0,1);if(!q.best)q.best=600}store.set('stats',stats);closeSheet();renderHomeIf();toast('全難易度を王冠つきにしました')}
+  else if(x==='devall'&&devOK()){if(!store.get('statsbak',null))store.set('statsbak',JSON.parse(JSON.stringify(stats)));for(const l of LVS){const q=st(l.k);q.wins=Math.max(q.wins||0,1);q.wn=Math.max(q.wn||0,300);q.wp=Math.max(q.wp||0,300);q.w3=Math.max(q.w3||0,300);q.wv=Math.max(q.wv||0,300);q.cr=Math.max(q.cr||0,1);if(!q.best)q.best=600}store.set('stats',stats);closeSheet();renderHomeIf();toast('全難易度を王冠つきにしました')}
   else if(x==='devrestore'&&devOK()){const bk=store.get('statsbak',null);if(bk){for(const k in stats)delete stats[k];Object.assign(stats,bk);store.set('stats',stats);try{localStorage.removeItem(K+'statsbak')}catch(e){}if(THEMES[S.theme]&&THEMES[S.theme].lock&&!allCrowns()){S.theme='auto';saveS();applyLook()}okTrack();saveS()}closeSheet();renderHomeIf();toast('記録を元に戻しました')}
   else if(x==='resetlook'){resetArm=true;setSheet()}
   else if(x==='resetno'){resetArm=false;setSheet()}
