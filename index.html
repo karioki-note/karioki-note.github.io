@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ナンバープレース 仮置きノート</title>
-<meta name="claude:search" content="広告なしで遊べるナンバープレース。入門から世界一難しいクラスの神まで、解き方の難しさで分けた8段階・全10,000問をランダムに出題し、どの問題も答えが1つに決まる。クリアで王冠、上位の難易度は条件で解放。図解つきの解き方ガイド8章付き。候補メモと、色と記号で分けた4段階の仮置き（もしもこの数字なら）を採用・破棄できる。背景色やハイライト色、数字の色、盤面の背景画像、3種類のフォント、自動演奏のBGMを設定で変えられる。">
+<meta name="claude:search" content="広告なしで遊べるナンバープレース。入門から神、さらにその上の超神まで、解き方の難しさで分けた9段階・全10,000問をランダムに出題し、どの問題も答えが1つに決まる。クリアで王冠、上位の難易度は条件で解放。図解つきの解き方ガイド8章付き。候補メモと、色と記号で分けた4段階の仮置き（もしもこの数字なら）を採用・破棄できる。背景色やハイライト色、数字の色、盤面の背景画像、3種類のフォント、自動演奏のBGMを設定で変えられる。">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#17203a">
 <link rel="icon" href="favicon-48.png" sizes="48x48">
@@ -78,7 +78,7 @@ html[data-font=cute] h1,html[data-font=cute] h2,html[data-font=cute] b,html[data
   </div>
   <div class="hero" id="hero"></div>
   <h1 class="ttl" data-th="Number Place<span>What-If Notes</span>">ナンバープレース<span>仮置きノート</span></h1>
-  <p class="lead" id="hLead">8段階の難易度。「もしも」を色分けして試せるナンバープレース</p>
+  <p class="lead" id="hLead">9段階の難易度。「もしも」を色分けして試せるナンバープレース</p>
   <button class="cont" id="hCont" data-a="cont" hidden></button>
   <button class="big" data-a="levels" data-t="Start">はじめる</button>
   <button class="big ghost" data-a="guide" data-t="How-to guide">解き方ガイド</button>
@@ -383,11 +383,13 @@ const LVS=[
   {k:'expert',nj:'達人',ne:'Expert',dj:'ソードフィッシュ・Wing・URなどが必要',de:'Needs Swordfish, wings, unique rectangles…'},
   {k:'oni',nj:'鬼',ne:'Demon',dj:'チェーン（AIC・ALS）が必要',de:'Needs chains (AIC, ALS)'},
   {k:'goku',nj:'極',ne:'Extreme',dj:'仮置き（フォーシングチェーン）が必要',de:'Needs what-ifs (forcing chains)'},
-  {k:'kami',nj:'神',ne:'Divine',dj:'仮置きの中でさらに仮置き。世界一難しいクラス',de:'What-ifs inside what-ifs: world’s-hardest class'}];
+  {k:'kami',nj:'神',ne:'Divine',dj:'仮置きの中でさらに仮置き。世界一難しいクラス',de:'What-ifs inside what-ifs: world’s-hardest class'},
+  {k:'chou',nj:'超神',ne:'Beyond',ex:1,dj:'神のさらに上。仮置きを何段も重ねないと解けない最難関だけ',de:'Above Divine: only the very hardest, needing what-ifs stacked deep'}];
+const MAIN=LVS.filter(l=>!l.ex);
 LVS.forEach(l=>{Object.defineProperty(l,'n',{get(){return S.lang==='en'?l.ne:l.nj}});Object.defineProperty(l,'d',{get(){return S.lang==='en'?l.de:l.dj}})});
-const LVC=['#3aa17e','#2f8fd1','#3f5bd6','#7a4fd0','#b0429c','#d4343c','#a32626','#17203a'];
+const LVC=['#3aa17e','#2f8fd1','#3f5bd6','#7a4fd0','#b0429c','#d4343c','#a32626','#17203a','#8a6a12'];
 const LV={};LVS.forEach((l,i)=>{LV[l.k]=Object.assign(l,{i,c:LVC[i]})});
-LV.oni.need=[['expert',10],['hard',300]];LV.goku.need=[['oni',3],['expert',200]];LV.kami.need=[['goku',1],['oni',100]];
+LV.oni.need=[['expert',10],['hard',300]];LV.goku.need=[['oni',3],['expert',200]];LV.kami.need=[['goku',1],['oni',100]];LV.chou.need=[['kami',1]];
 const SH=['','●','▲','■','◆'];
 const K='sudoku-kari-v1-';
 const store={get(k,d){try{const v=localStorage.getItem(K+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(K+k,JSON.stringify(v));return true}catch(e){return false}}};
@@ -557,9 +559,9 @@ const CROWN='<svg class="crown" viewBox="0 0 26 22" aria-hidden="true"><path d="
 const LOCK='<svg class="lk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>';
 const wins=k=>(stats[k]&&stats[k].wins)||0;
 const crowns=k=>(stats[k]&&stats[k].cr)||0;
-function allCrowns(){return typeof LVS!=='undefined'&&LVS.every(l=>crowns(l.k)>0)}
+function allCrowns(){return typeof MAIN!=='undefined'&&MAIN.every(l=>crowns(l.k)>0)}
 /* 解放に数えるクリア：鬼はヒントなし、極・神はヒントもミスもなし */
-const strictNeed=k=>k==='goku'||k==='kami';
+const strictNeed=k=>k==='goku'||k==='kami'||k==='chou';
 const qwins=(k,l)=>(stats[l]&&stats[l][strictNeed(k)?'wp':'wn'])||0;
 const unlocked=k=>!LV[k].need||LV[k].need.some(([l,n])=>qwins(k,l)>=n);
 const needText=k=>{const sx=strictNeed(k);return LV[k].need.map(([l,n])=>{const w=qwins(k,l);return T(`${LV[l].n}を${sx?'ヒント・ミスなしで':'ヒントなしで'}${n}回クリア${w?`（あと${n-w}回）`:''}`,`clear ${LV[l].n} ${n===1?'once':n+' times'} ${sx?'with no hints or mistakes':'with no hints'}${w?` (${n-w} to go)`:''}`)}).join(T(' または ',' or '))};
@@ -576,12 +578,12 @@ function heroSVG(){
 function renderHome(){
   $('#hero').innerHTML=heroSVG();
   const n=totalCount();
-  $('#hLead').textContent=n?T(`8段階・全${n.toLocaleString()}問を収録。「もしも」を色分けして試せるナンバープレース`,`${n.toLocaleString('en-US')} puzzles in 8 levels. Try your “what ifs” in color.`):T('8段階の難易度。「もしも」を色分けして試せるナンバープレース','8 difficulty levels. Try your “what ifs” in color.');
+  $('#hLead').textContent=n?T(`${LVS.length}段階・全${n.toLocaleString()}問を収録。「もしも」を色分けして試せるナンバープレース`,`${n.toLocaleString('en-US')} puzzles in ${LVS.length} levels. Try your “what ifs” in color.`):T('9段階の難易度。「もしも」を色分けして試せるナンバープレース','9 difficulty levels. Try your “what ifs” in color.');
   const c=$('#hCont');
   if(G&&!G.done&&LV[G.lv]){c.hidden=false;c.innerHTML=`<span><b>${T('つづきから','Continue')}</b><small>${LV[G.lv].n}</small></span><i>${fmt(G.t)}</i>`}else c.hidden=true;
-  const got=LVS.filter(l=>crowns(l.k)>0).length,tw=LVS.reduce((a,l)=>a+wins(l.k),0);
+  const got=MAIN.filter(l=>crowns(l.k)>0).length,tw=LVS.reduce((a,l)=>a+wins(l.k),0);
   const ms=got===8;$('#hCrowns').classList.toggle('master',ms);
-  $('#hCrowns').innerHTML=`${ms?`<p class="mbadge">${T('全難易度制覇','ALL LEVELS MASTERED')}</p>`:''}<div>${LVS.map(l=>`<span class="${crowns(l.k)?'':'off'}" style="--k:${l.i}" title="${l.n}">${CROWN}</span>`).join('')}</div>${T('王冠','Crowns')} ${got} / 8　・　${T(titleOf()[0],titleOf()[1])}${tw?T(`　・　これまでのクリア ${tw}回`,`　・　${tw} clears so far`):''}`;
+  $('#hCrowns').innerHTML=`${ms?`<p class="mbadge">${T('全難易度制覇','ALL LEVELS MASTERED')}</p>`:''}<div>${MAIN.map(l=>`<span class="${crowns(l.k)?'':'off'}" style="--k:${l.i}" title="${l.n}">${CROWN}</span>`).join('')}</div>${T('王冠','Crowns')} ${got} / 8　・　${T(titleOf()[0],titleOf()[1])}${tw?T(`　・　これまでのクリア ${tw}回`,`　・　${tw} clears so far`):''}`;
 }
 function rangeOf(k){const a=DATA&&DATA[k];if(!a||!a.length)return'';let mn=81,mx=0;for(const p of a){let c=0;for(const ch of p)if(ch!=='0')c++;if(c<mn)mn=c;if(c>mx)mx=c}return mn===mx?T(`ヒント${mn}`,`${mn} clues`):T(`ヒント${mn}〜${mx}`,`${mn}–${mx} clues`)}
 
@@ -800,7 +802,7 @@ function setSheet(tab){
 }
 function confetti(){const c=document.createElement('div');c.className='confetti';const cols=['#f0c14b','#e0434a','#2f49d1','#139158','#9447c6','#fff3c4'];for(let i=0;i<90;i++){const e=document.createElement('i');e.style.left=Math.random()*100+'vw';e.style.background=cols[i%cols.length];e.style.setProperty('--dx',(Math.random()*160-80)+'px');e.style.setProperty('--r',(Math.random()*900-450)+'deg');e.style.animationDuration=(2.2+Math.random()*2)+'s';e.style.animationDelay=Math.random()*.8+'s';c.appendChild(e)}document.body.appendChild(c);setTimeout(()=>c.remove(),5200)}
 const TITLES=[['はじめの一歩','First Steps'],['ひらめきの芽','Budding Thinker'],['見習い探偵','Apprentice Sleuth'],['名探偵','Great Detective'],['推理の達人','Master of Logic'],['盤面の賢者','Sage of the Grid'],['王冠コレクター','Crown Collector'],['あと1つの挑戦者','One Crown Away'],['仮置きマスター','What-If Master']];
-function titleOf(){const g=LVS.filter(l=>crowns(l.k)>0).length;return TITLES[g]}
+function titleOf(){const g=MAIN.filter(l=>crowns(l.k)>0).length;return TITLES[g]}
 let devTap=0,devT=0;
 function devSheet(){
   const has=!!store.get('statsbak',null);
@@ -848,7 +850,7 @@ function helpSheet(){
   <h3>Notes (candidates)</h3><p>Write small numbers for what might go in a cell. Tap again to remove. “Auto notes” fills in every candidate at once.</p>
   <h3>What-if</h3><p>A mode for “suppose this cell were 7” placements, in color. Your first what-if is <i class="sw" style="color:var(--l1)">● red</i>. To stack another, tap “+ Next” for <i class="sw" style="color:var(--l2)">▲ orange</i>, <i class="sw" style="color:var(--l3)">■ green</i> and <i class="sw" style="color:var(--l4)">◆ purple</i> (up to 4 levels).</p>
   <p>Contradictions (a repeated number, or a cell with no possible number) are shown in red. If a what-if is wrong, “Discard” clears it and everything after it; if it is right, “Adopt” turns it into answers. What-ifs never count as mistakes.</p>
-  <h3>Levels and unlocking</h3><p>Beginner to Hard are always open. Demon unlocks after 10 Expert or 300 Hard clears with no hints. Extreme unlocks after 3 Demon or 200 Expert clears, and Divine after 1 Extreme or 100 Demon clears — both with no hints and no mistakes. A level earns a crown when you clear it without mistakes, hints, auto notes, undo or what-if 2 and above. Clear a Divine puzzle once to unlock 3 bonus fonts, and collect all 8 crowns for a special reward. Puzzles are picked at random and each has exactly one solution. The “How-to guide” on the home screen explains the solving techniques.</p>
+  <h3>Levels and unlocking</h3><p>Beginner to Hard are always open. Demon unlocks after 10 Expert or 300 Hard clears with no hints. Extreme unlocks after 3 Demon or 200 Expert clears, Divine after 1 Extreme or 100 Demon clears, and Beyond after 1 Divine clear — all with no hints and no mistakes. A level earns a crown when you clear it without mistakes, hints, auto notes, undo or what-if 2 and above. Clear a Divine puzzle once to unlock 3 bonus fonts, and collect all 8 crowns from Beginner to Divine for a special reward. Puzzles are picked at random and each has exactly one solution. The “How-to guide” on the home screen explains the solving techniques.</p>
   <h3>About</h3><p>Number Place: What-If Notes　<a href="privacy.html" style="color:var(--acc)">Privacy policy</a></p>
   <h3>Keyboard</h3><p>1–9 to enter, arrows to move, Backspace to erase, A/M/K to switch modes, Ctrl+Z to undo.</p>
   <button class="wide" data-x="close">Close</button></div>`:`<div class="help"><h2>使い方</h2>
@@ -856,7 +858,7 @@ function helpSheet(){
   <h3>メモ（候補）</h3><p>そのマスに入りそうな数字を小さく書き込みます。もう一度押すと消えます。「自動メモ」で全マスの候補を一気に書けます。</p>
   <h3>仮置き（もしも）</h3><p>「このマスが仮に7だったら」を色付きで置くモードです。最初の仮定は<i class="sw" style="color:var(--l1)">●赤</i>。さらに仮定を重ねるときは「＋次の仮定」で<i class="sw" style="color:var(--l2)">▲橙</i>・<i class="sw" style="color:var(--l3)">■緑</i>・<i class="sw" style="color:var(--l4)">◆紫</i>と最大4段階まで置けます。</p>
   <p>矛盾（数字のかぶり、入る数字がなくなったマス）が出たら赤で知らせます。間違いなら「破棄」でその段階から先をまとめて消去、正しければ「採用」でまとめて答えに変わります。仮置きはミスに数えません。</p>
-  <h3>難易度と解放</h3><p>入門〜上級はいつでも遊べます。鬼は「達人を10回」か「上級を300回」、ヒントを使わずにクリアすると解放されます。極は「鬼を3回」か「達人を200回」、神は「極を1回」か「鬼を100回」、ヒントもミスもなしでクリアすると解放されます。王冠は、ミス・ヒント・自動メモ・元に戻す・仮定2以降をどれも使わずにクリアした難易度に付きます。「神」を1回クリアすると特典フォント3種類が、8つすべての王冠をそろえると特別なごほうびが手に入ります。問題は難易度ごとにランダムで出題され、どれも答えは1つだけです。解き方はホームの「解き方ガイド」で詳しく紹介しています。</p>
+  <h3>難易度と解放</h3><p>入門〜上級はいつでも遊べます。鬼は「達人を10回」か「上級を300回」、ヒントを使わずにクリアすると解放されます。極は「鬼を3回」か「達人を200回」、神は「極を1回」か「鬼を100回」、超神は「神を1回」、ヒントもミスもなしでクリアすると解放されます。王冠は、ミス・ヒント・自動メモ・元に戻す・仮定2以降をどれも使わずにクリアした難易度に付きます。「神」を1回クリアすると特典フォント3種類が、入門〜神の8つの王冠をそろえると特別なごほうびが手に入ります。問題は難易度ごとにランダムで出題され、どれも答えは1つだけです。解き方はホームの「解き方ガイド」で詳しく紹介しています。</p>
   <h3>このアプリについて</h3><p>ナンバープレース 仮置きノート　<a href="privacy.html" style="color:var(--acc)">プライバシーポリシー</a></p>
   <h3>キーボード</h3><p>1〜9で入力、矢印で移動、Backspaceで消去、A/M/Kでモード切替、Ctrl+Zで元に戻す。</p>
   <button class="wide" data-x="close">閉じる</button></div>`);
@@ -910,12 +912,12 @@ sh.addEventListener('click',e=>{
   if(b.dataset.set){S[b.dataset.set]=+b.dataset.v;saveS();setSheet();render();return}
   if(b.dataset.sets){S[b.dataset.sets]=b.dataset.v;saveS();applyLang();setSheet();if(view==='home')renderHome();else if(view==='levels')renderLevels();else if(view==='guide')renderGuide();else if(view==='chap')openChap(curChap);else render();return}
   if(b.dataset.tg){const k=b.dataset.tg;if(k==='bgm'){toggleBgm(!S.bgm)}else{S[k]=!S[k];saveS();render()}setSheet();return}
-  if(b.dataset.thlock){toast(T('8つの難易度すべてで王冠を集めると使えます','Collect crowns on all 8 levels to unlock'));return}
+  if(b.dataset.thlock){toast(T('入門〜神の8つすべてで王冠を集めると使えます','Collect crowns on all 8 levels from Beginner to Divine to unlock'));return}
   if(b.dataset.theme){S.theme=b.dataset.theme;S.col={};saveS();applyLook();setSheet();renderHomeIf();return}
   if(b.dataset.rc){delete S.col[b.dataset.rc];saveS();applyLook();setSheet();renderHomeIf();return}
   if(b.dataset.fontlock){toast(T('「神」を1回クリアすると、特典のフォント3種類が使えます','Clear a Divine puzzle once to unlock 3 bonus fonts'));return}
   if(b.dataset.font){S.font=b.dataset.font;saveS();applyLook();setSheet();return}
-  if(b.dataset.trlock){toast(T('8つの難易度すべてで王冠を集めると聞けます','Collect crowns on all 8 levels to unlock'));return}
+  if(b.dataset.trlock){toast(T('入門〜神の8つすべてで王冠を集めると聞けます','Collect crowns on all 8 levels from Beginner to Divine to unlock'));return}
   if(b.dataset.track){S.track=+b.dataset.track;saveS();if(!S.bgm){S.bgm=true;saveS();bgmUI()}BGM.start(S.track,S.vol);setSheet();return}
   const x=b.dataset.x;
   if(x==='close')closeSheet();
@@ -1056,7 +1058,7 @@ const GUIDE=[
 {"L":1,"lv":"goku","t":["ボウマンズ・ビンゴ（仮置きを最後まで追う）","Bowman’s Bingo (follow a what-if all the way)"],"s":["仮置きから、すべての数字を追いかけて矛盾を探す","From a what-if, follow every number until a contradiction"],"b":[["p","ニシオは1つの数字だけを追いましたが、ボウマンズ・ビンゴでは仮置きから<b>決まる数字を全部</b>追いかけます。どこかで「入る数字がないマス」や「同じ数字が2つのグループ」が出たら矛盾。最初の仮置きを消せます。","Nishio follows one number; Bowman’s Bingo follows <b>every number</b> that the what-if decides. If a cell ends up with no number, or a group gets two of the same number, it is a contradiction and the first what-if goes."],["steps","nishio"],["tip","長く追うほど見落としが増えます。仮置きの数字は「仮置き」モードで色を変えて置くと安全です。","The longer the chain, the easier it is to slip. Use What-if mode so the guessed numbers have their own color."],["sum",["仮置きから全部の数字を追う","矛盾が出たら最初の仮置きを消す"],["Follow every number from the what-if","On contradiction, remove the first what-if"]]]},
 {"L":1,"lv":"kami","t":["フォーシングネット","Forcing Net"],"s":["1本の線ではなく、いくつかの結果を合わせて決める","Combine several results instead of one line"],"b":[["p","フォーシングチェーンは1本の線で進みましたが、ネットでは<b>2つ以上の結果を合わせて</b>はじめて次が決まります。「AとBの両方が決まったから、Cに入る数字が1つになる」というように、枝分かれと合流をくり返します。","A forcing chain moves along one line; a net needs <b>two or more results together</b> to take the next step, such as “A and B are both decided, so C has one number left”. Branches split and join again."],["exall","net"],["tip","神の問題では、このネットがとても長く、何重にも枝分かれします。紙に書くより、アプリの「仮置き」モードで段階ごとに色を変えると追いやすくなります。","In Divine puzzles these nets are long and branch many times. The What-if mode, with a color per stage, makes them easier to follow than paper."],["sum",["いくつかの結果を合わせて次を決める","枝分かれと合流をくり返す"],["Combine results to take the next step","Branch and join repeatedly"]]]},
 {"L":1,"lv":"kami","t":["パターン・オーバーレイ（POM）","Pattern Overlay Method (POM)"],"s":["1つの数字の「9個の並べ方」を全部調べる","Check every way to place all nine of one number"],"b":[["p","1つの数字について、9つの行・列・ブロックに1つずつ置く<b>並べ方（パターン）を全部</b>書き出します。<b>どのパターンにも使われない候補</b>は、答えになりえないので消せます。逆に<b>全部のパターンで使われるマス</b>は確定です。","For one number, list <b>every pattern</b> that places it once in each row, column and box. <b>A candidate used by no pattern</b> can never be the answer, so remove it. <b>A cell used by every pattern</b> is certain."],["steps","pom"],["tip","フィッシュやX-チェーンなど「1つの数字だけを使う技」で消せるものは、すべてPOMでも消せます。","Anything a one-number technique (fish, X-Chain…) can remove, POM can remove too."],["sum",["1つの数字の並べ方を全部書き出す","どれにも使われない候補を消す","全部で使われるマスは確定"],["List every pattern for one number","Remove candidates used by none","Cells used by all are certain"]]]},
-{"L":1,"lv":"kami","t":["神の問題の攻め方","How to attack Divine puzzles"],"s":["ここまでの技を組み合わせる、最後のページ","The last page: putting it all together"],"b":[["p","神の問題は、ふつうの技を全部使ったあと、<b>仮置きの中でさらに仮置きが必要</b>になるような問題です（世界一難しいと言われる問題と同じクラス）。次の順で進めると迷いにくくなります。","Divine puzzles need, after every ordinary technique, <b>what-ifs inside what-ifs</b> (the same class as puzzles called the hardest in the world). This order helps."],["p","① 自動メモで候補を全部書く　② シングル・ロック・組・フィッシュ・Wingで消せるだけ消す　③ チェーン（AIC・ALS）を探す　④ 候補が2つのマスや、2か所しかない数字を選んで仮置き（色を変える）　⑤ 矛盾が出たら消し、出なければ別の候補で同じことをして共通の結果を探す　⑥ それでも進まなければ、仮置きの中でもう一段仮置き","① Fill in all candidates with Auto notes. ② Remove all you can with singles, locks, subsets, fish and wings. ③ Look for chains (AIC, ALS). ④ Pick a two-candidate cell or a two-place number and make a what-if (in its own color). ⑤ On contradiction, remove it; if none, try the other option and look for common results. ⑥ If still stuck, make a second what-if inside the first."],["tip","行きづまったら、いちばん候補の少ないマス・いちばん行き先の少ない数字から仮置きするのが近道です。","When stuck, start what-ifs from the cell with the fewest candidates or the number with the fewest places."],["sum",["ふつうの技を全部使い切る","チェーン→仮置き→仮置きの中の仮置き","候補の少ないところから試す"],["Use up every ordinary technique","Chains → what-if → what-if inside what-if","Start where candidates are fewest"]]],"note":1},
+{"L":1,"lv":"kami","t":["神・超神の問題の攻め方","How to attack Divine and Beyond puzzles"],"s":["ここまでの技を組み合わせる、最後のページ","The last page: putting it all together"],"b":[["p","神の問題は、ふつうの技を全部使ったあと、<b>仮置きの中でさらに仮置きが必要</b>になるような問題です（世界一難しいと言われる問題と同じクラス）。さらにその上の「超神」は、この仮置きを何段も重ねないと進めない問題だけを集めています。次の順で進めると迷いにくくなります。","Divine puzzles need, after every ordinary technique, <b>what-ifs inside what-ifs</b> (the same class as puzzles called the hardest in the world). “Beyond”, above Divine, collects only puzzles that need what-ifs stacked several levels deep. This order helps."],["p","① 自動メモで候補を全部書く　② シングル・ロック・組・フィッシュ・Wingで消せるだけ消す　③ チェーン（AIC・ALS）を探す　④ 候補が2つのマスや、2か所しかない数字を選んで仮置き（色を変える）　⑤ 矛盾が出たら消し、出なければ別の候補で同じことをして共通の結果を探す　⑥ それでも進まなければ、仮置きの中でもう一段仮置き","① Fill in all candidates with Auto notes. ② Remove all you can with singles, locks, subsets, fish and wings. ③ Look for chains (AIC, ALS). ④ Pick a two-candidate cell or a two-place number and make a what-if (in its own color). ⑤ On contradiction, remove it; if none, try the other option and look for common results. ⑥ If still stuck, make a second what-if inside the first."],["tip","行きづまったら、いちばん候補の少ないマス・いちばん行き先の少ない数字から仮置きするのが近道です。","When stuck, start what-ifs from the cell with the fewest candidates or the number with the fewest places."],["sum",["ふつうの技を全部使い切る","チェーン→仮置き→仮置きの中の仮置き","候補の少ないところから試す"],["Use up every ordinary technique","Chains → what-if → what-if inside what-if","Start where candidates are fewest"]]],"note":1},
 {"L":1,"lv":null,"t":["テクニック早見表","Technique list"],"s":["全部の技を、やさしい順に一覧にしました","Every technique, easiest first"],"b":[["table"]]}];
 const gt=(g,i,k)=>g.L?T(g[k][0],g[k][1]):gx(i,k,g[k]);
 const lvTag=g=>`<span class="ft">${g.lv?`<span style="--c:${LV[g.lv].c}">${LV[g.lv].n}${T('〜','+')}</span>`:`<span style="--c:var(--sub)">${g.b[0][0]==='table'?T('一覧','List'):T('はじめに','Start')}</span>`}</span>`;
