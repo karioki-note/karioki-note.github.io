@@ -398,6 +398,8 @@ const WEBTRIAL=true; /* 配布用のウェブ版ではtrue（Playのアプリか
 const PLAYURL='https://play.google.com/store/apps/details?id=jp.karioki.numberplace';
 let IS_APP=false;try{if(document.referrer.startsWith('android-app://'))localStorage.setItem(K+'app','1');IS_APP=localStorage.getItem(K+'app')==='1'}catch(e){}
 const trialLocked=k=>WEBTRIAL&&!IS_APP&&!['intro','easy','medium'].includes(k);
+/* 作者本人用：秘密のリンクで開いたブラウザだけ全レベル解放（鍵そのものはここに書かない） */
+(async()=>{try{const m=location.hash.match(/^#k=([\w-]+)$/);if(!m||!crypto.subtle)return;const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(m[1]));const x=[...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,'0')).join('');history.replaceState(null,'',location.pathname);if(x!=='f5479572997dba8c0e6e986a33cb78848271bd3decaebc25cd9898e14cd25d54')return;localStorage.setItem(K+'app','1');IS_APP=true;if(typeof renderLevels==='function'&&typeof view!=='undefined'&&view==='levels')renderLevels()}catch(e){}})();
 const DEF={lang:(navigator.language||'ja').toLowerCase().startsWith('ja')?'ja':'en',maxM:3,maxH:3,timer:true,check:true,auto:true,same:true,dup:true,remain:true,theme:'auto',col:{},font:'std',bop:.5,bgm:false,track:0,vol:.6,pad:'row'};
 const S=Object.assign({},DEF,store.get('set',{}));if(!S.col)S.col={};
 const stats=store.get('stats',{});
