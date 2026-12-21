@@ -1,5 +1,5 @@
 // オフラインで遊べるようにするための仕組み（一度開いたファイルを端末に保存）
-const V='karioki-v18';
+const V='karioki-v19';
 const CORE=['./','index.html','puzzles.json','manifest.webmanifest','icon-192.png','icon-512.png','favicon-48.png','privacy.html','gimg/en-hyp1.jpg','gimg/en-hyp2.jpg','gimg/en-hyp3.jpg','gimg/en-hyp3z.jpg','gimg/en-hyp4.jpg','gimg/en-hyp5.jpg','gimg/en-hyp6.jpg','gimg/en-hyp7.jpg','gimg/en-hyp8.jpg','gimg/en-memo1.jpg','gimg/en-memo2z.jpg','gimg/en-memo3.jpg','gimg/en-memo4z.jpg','gimg/en-ui.jpg','gimg/ja-hyp1.jpg','gimg/ja-hyp2.jpg','gimg/ja-hyp3.jpg','gimg/ja-hyp3z.jpg','gimg/ja-hyp4.jpg','gimg/ja-hyp5.jpg','gimg/ja-hyp6.jpg','gimg/ja-hyp7.jpg','gimg/ja-hyp8.jpg','gimg/ja-memo1.jpg','gimg/ja-memo2z.jpg','gimg/ja-memo3.jpg','gimg/ja-memo4z.jpg','gimg/ja-ui.jpg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
